@@ -1,5 +1,11 @@
 # @gongxh/bit-ec
 
+## 0.6.2
+
+### Patch Changes
+
+- @gongxh/bit-event@0.6.2
+
 ## 0.6.1
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @gongxh/bit-condition
 
+## 0.6.2
+
+### Patch Changes
+
+- @gongxh/bit-core@0.6.2
+- @gongxh/fairygui-cc@0.6.2
+
 ## 0.6.1
 
 ### Patch Changes

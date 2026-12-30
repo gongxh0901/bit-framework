@@ -1,5 +1,5 @@
 {
-  "version": "0.6.1",
+  "version": "0.6.2",
   "packages": [
     {
       "name": "@gongxh/bit-assets",
@@ -54,6 +54,6 @@
       "dir": "vendor/fairygui-cc/source"
     }
   ],
-  "submoduleSha": "da721b84161a0f2625998e622d6578bf17c32190",
-  "submoduleRef": "refs/heads/bit-framework-release/a99c7b8f5a19231d5752e9b7f9b3cbc5e14a2763/v0.6.1"
+  "submoduleSha": "7f361278acdc5399157a54ce622371b1a0ebd522",
+  "submoduleRef": "refs/heads/bit-framework-release/1e5565ab0fa300e40bb58195fb3c964a2405f0c6/v0.6.2"
 }
