@@ -7,7 +7,7 @@
 import { log, Utils, warn } from "@gongxh/bit-core";
 import { MiniErrorCode, PriceLimitList } from "../header";
 import { IMiniPay, IMiniPayParams } from "../interface/IMiniPay";
-import { MiniHelper } from "../MiniHelper";
+import { getMiniCommon } from "../MiniServices";
 
 export class AlipayPay implements IMiniPay {
     private _unitPriceQuantity: number = 0;
@@ -30,7 +30,8 @@ export class AlipayPay implements IMiniPay {
             return;
         }
 
-        let platform = MiniHelper.common().getPlatform();
+        const common = getMiniCommon();
+        const platform = common.getPlatform();
         if (platform === "ios") {
             res.fail({ errCode: MiniErrorCode.IOS_FORBIDDEN.code, errMsg: MiniErrorCode.IOS_FORBIDDEN.msg });
             return;
@@ -40,7 +41,7 @@ export class AlipayPay implements IMiniPay {
             return;
         }
 
-        if (Utils.compareVersion(MiniHelper.common().getHostVersion(), "10.3.90") < 0) {
+        if (Utils.compareVersion(common.getHostVersion(), "10.3.90") < 0) {
             res.fail({ errCode: MiniErrorCode.IOS_FORBIDDEN.code, errMsg: "支付宝版本过低, 请升级支付宝" });
             return;
         }

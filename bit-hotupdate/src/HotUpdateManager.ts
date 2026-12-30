@@ -6,10 +6,15 @@
 
 import { log, Platform } from "@gongxh/bit-core";
 import { native, sys } from "cc";
-import { HotUpdate, HotUpdateCode } from "./HotUpdate";
+import { HotUpdateCode, HotUpdateTask } from "./HotUpdateTask";
 
 const TAG = "hotupdate:";
 const ONCE_HOTUPDATE_TEMP_MODIFY_VERSION_MANIFEST = "bit-framework-once-hotupdate-temp-modify-version-manifest";
+
+/** 即使调用方单独构造管理器，热更新任务也沿用单例的配置。 */
+function createTask(): HotUpdateTask {
+    return new HotUpdateTask(HotUpdateManager.getInstance);
+}
 
 export class HotUpdateManager {
     private static instance: HotUpdateManager;
@@ -36,7 +41,7 @@ export class HotUpdateManager {
     private _updating: boolean = false;
 
     /** 更新实例 */
-    private _hotUpdate: HotUpdate = null;
+    private _hotUpdate: HotUpdateTask = null;
 
     /** 临时用的 version.manifest 文件名 */
     public tempVersionManifestName: string = '';
@@ -68,7 +73,7 @@ export class HotUpdateManager {
      */
     public get resVersion(): string {
         if (this._resVersion === null) {
-            this._resVersion = new HotUpdate().resVersion;
+            this._resVersion = createTask().resVersion;
         }
         return this._resVersion;
     }
@@ -121,7 +126,7 @@ export class HotUpdateManager {
         this._updating = true;
 
         try {
-            this._hotUpdate = new HotUpdate();
+            this._hotUpdate = createTask();
             return await this._hotUpdate.checkUpdate();
         } finally {
             this._updating = false;
@@ -147,7 +152,7 @@ export class HotUpdateManager {
             return;
         }
         this._updating = true;
-        this._hotUpdate = (res.skipCheck && this._hotUpdate) ? this._hotUpdate : new HotUpdate();
+        this._hotUpdate = (res.skipCheck && this._hotUpdate) ? this._hotUpdate : createTask();
         this._hotUpdate.startUpdate({
             skipCheck: res.skipCheck || false,
             progress: res.progress,

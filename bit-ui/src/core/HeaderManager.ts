@@ -9,14 +9,12 @@ import { fgui } from "../types/header";
 import { Header } from "../window/Header";
 import { HeaderInfo } from "../window/HeaderInfo";
 import { WindowBase } from "../window/WindowBase";
+import { headerInstances } from "./HeaderInstances";
 import { InfoPool } from "./InfoPool";
 import { PropsHelper } from "./PropsHelper";
 import { WindowManager } from "./WindowManager";
 
 export class HeaderManager {
-    /** @internal */
-    private static _headers: Map<string, IHeader> = new Map(); // header名 > header实例
-
     /** @internal */
     private static _refCounts: Map<string, number> = new Map(); // header名 > 引用计数
 
@@ -28,16 +26,6 @@ export class HeaderManager {
 
     /** @internal */
     private static _cacheHeaderTopWindow: Map<string, string> = new Map(); // header名 > 缓存的当前显示该header的最上层窗口名
-
-    /**
-     * 屏幕适配
-     * @internal
-     */
-    public static onScreenResize(): void {
-        for (const header of this._headers.values()) {
-            header._adapted();
-        }
-    }
 
     /**
      * 为窗口请求一个header
@@ -52,9 +40,9 @@ export class HeaderManager {
         this._headerInfos.set(windowName, headerInfo);
         const headerName = headerInfo.name;
         // 如果header不存在，创建它
-        if (!this._headers.has(headerName)) {
+        if (!headerInstances.has(headerName)) {
             const header = this.createHeader(headerInfo);
-            this._headers.set(headerName, header);
+            headerInstances.set(headerName, header);
             this._refCounts.set(headerName, 0);
             this._headerWindowsMap.set(headerName, new Set());
         }
@@ -137,7 +125,7 @@ export class HeaderManager {
         // 如果引用计数为0，销毁header
         if (refCount === 0) {
             header._close();
-            this._headers.delete(headerName);
+            headerInstances.delete(headerName);
             this._refCounts.delete(headerName);
             this._headerWindowsMap.delete(headerName);
             this._cacheHeaderTopWindow.delete(headerName);
@@ -169,7 +157,7 @@ export class HeaderManager {
             return null;
         }
         const headerName = this.getHeaderName(windowName);
-        return this._headers.get(headerName) || null;
+        return headerInstances.get(headerName) || null;
     }
 
     /**
@@ -248,7 +236,7 @@ export class HeaderManager {
 
     /** 通过名称直接获取header实例 */
     private static getHeader<T extends IHeader>(name: string): T {
-        return this._headers.get(name) as T;
+        return headerInstances.get(name) as T;
     }
 
     /**
@@ -349,7 +337,7 @@ export class HeaderManager {
      * @internal
      */
     private static adjustHeaderPosition(headerName: string, windowName: string): void {
-        const header = this._headers.get(headerName);
+        const header = headerInstances.get(headerName);
         const window = WindowManager.getWindow<WindowBase<any, any>>(windowName);
 
         const info = InfoPool.get(windowName);

@@ -7,7 +7,7 @@
 import { log, warn } from "@gongxh/bit-core";
 import { MiniErrorCode, PriceLimitList } from "../header";
 import { IMiniPay, IMiniPayParams } from "../interface/IMiniPay";
-import { MiniHelper } from "../MiniHelper";
+import { getMiniCommon } from "../MiniServices";
 
 export class WechatPay implements IMiniPay {
     private _offerId: string = "";
@@ -31,7 +31,7 @@ export class WechatPay implements IMiniPay {
             res.fail({ errCode: -15016, errMsg: "传入价格不满足限定条件" });
             return;
         }
-        let platform = MiniHelper.common().getPlatform();
+        let platform = getMiniCommon().getPlatform();
         if (platform === "ios") {
             res.fail({ errCode: MiniErrorCode.IOS_FORBIDDEN.code, errMsg: MiniErrorCode.IOS_FORBIDDEN.msg });
             return;

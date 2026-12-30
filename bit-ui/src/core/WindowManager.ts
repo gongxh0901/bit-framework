@@ -11,7 +11,7 @@ import { MetadataKey } from "../interface/type";
 import { fgui } from "../types/header";
 import { Window } from "../window/Window";
 import { WindowBase } from "../window/WindowBase";
-import { HeaderManager } from "./HeaderManager";
+import { adaptHeaders } from "./HeaderInstances";
 import { InfoPool } from "./InfoPool";
 import { IPropsConfig, PropsHelper } from "./PropsHelper";
 import { ResLoader } from "./ResLoader";
@@ -61,8 +61,7 @@ export class WindowManager {
         this._windows.forEach((window: IWindow) => {
             window._adapted();
         });
-        // 所有header适配
-        HeaderManager.onScreenResize();
+        adaptHeaders();
     }
 
     /** 

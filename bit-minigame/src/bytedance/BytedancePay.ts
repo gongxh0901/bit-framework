@@ -8,8 +8,8 @@
 import { log, Utils, warn } from "@gongxh/bit-core";
 import { MiniErrorCode, PriceLimitList } from "../header";
 import { IMiniPay, IMiniPayParams } from "../interface/IMiniPay";
-import { MiniHelper } from "../MiniHelper";
-import { BytedanceCommon } from "./BytedanceCommon";
+import { getMiniCommon } from "../MiniServices";
+import type { BytedanceCommon } from "./BytedanceCommon";
 
 
 enum DouyinMiniAppName {
@@ -45,7 +45,7 @@ export class BytedancePay implements IMiniPay {
             res.fail({ errCode: -15016, errMsg: "传入价格不满足限定条件" });
             return;
         }
-        let platform = MiniHelper.common().getPlatform();
+        const platform = getMiniCommon().getPlatform();
         log(`BytedancePay rmb:${res.rmb}元 orderId:${res.orderId} sandbox:${res.sandbox || 0} shopId:${res.shopId} shopName:${res.shopName}`);
         if (platform === "android") {
             this.payAndroid(res);
@@ -86,12 +86,13 @@ export class BytedancePay implements IMiniPay {
     }
 
     private payIos(res: IMiniPayParams): void {
-        let appname = MiniHelper.common<BytedanceCommon>().getHostName();
+        const common = getMiniCommon<BytedanceCommon>();
+        const appname = common.getHostName();
         if (appname != DouyinMiniAppName.Douyin && appname != DouyinMiniAppName.DouyinLite) {
             res.fail({ errCode: MiniErrorCode.PAY_NOT_IMPLEMENTED.code, errMsg: `${MiniErrorCode.PAY_NOT_IMPLEMENTED.msg} 宿主:${appname}` });
             return;
         }
-        if (!tt.openAwemeCustomerService || Utils.compareVersion(MiniHelper.common().getLibVersion(), "2.64.0") < 0) {
+        if (!tt.openAwemeCustomerService || Utils.compareVersion(common.getLibVersion(), "2.64.0") < 0) {
             res.fail({ errCode: MiniErrorCode.VERSION_LOW.code, errMsg: "抖音版本号过低，请升级后再试" });
             return;
         }
